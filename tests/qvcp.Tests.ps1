@@ -511,6 +511,12 @@ Describe 'qvcp (stream capture mode, Streamlink)' {
         $sl[-1] | Should -Be 'best'
     }
 
+    It 'rides out a stalled playlist instead of dropping it after a few seconds' {
+        qvcp 'My Clip' 'https://example.com/stream.m3u8'
+
+        Get-QvcpArgAfter -Arguments $global:QvcpTestCalls[0] -Flag '--stream-segmented-queue-deadline' | Should -Be '30'
+    }
+
     It 'streams into ffmpeg as its player, which it never kills, with no temp file' {
         qvcp 'My Clip' 'https://example.com/stream.m3u8'
 

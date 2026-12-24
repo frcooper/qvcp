@@ -268,12 +268,18 @@ function qvcp {
                     if ($_ -ceq '-') { '{playerinput}' }
                     else { ("'" + ($_ -replace "'", "'\''") + "'") -replace '\{', '{{' -replace '\}', '}}' }
                 }) -join ' '
+                # Streamlink gives up on a playlist that adds no segment for
+                # 3 target durations (6 s on a 2 s stream). With separate video
+                # and audio playlists it drops only the stalled one, and the
+                # capture carries on with, say, audio alone. 30 rides out
+                # pauses of about a minute on such a stream.
+                #
                 # Without verification urllib3 warns on every request, which
                 # floods the console for the length of a live capture.
                 $savedPythonWarnings = $env:PYTHONWARNINGS
                 $env:PYTHONWARNINGS = 'ignore:Unverified HTTPS request'
                 try {
-                    & streamlink --http-no-ssl-verify `
+                    & streamlink --http-no-ssl-verify --stream-segmented-queue-deadline 30 `
                         --player ffmpeg --player-args $playerArgs --player-no-close --player-verbose `
                         ($scheme + $Url[0]) best
                 }
